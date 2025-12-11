@@ -1,0 +1,129 @@
+{% load static %}
+{% load blog_tags %}
+
+<!DOCTYPE html>
+<html lang="ar" dir="ltr">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>{% block title %}{% endblock %}</title>
+        
+        <!-- Tailwind CSS CDN -->
+        <script src="https://cdn.tailwindcss.com"></script>
+        
+        <!-- Google Fonts -->
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+        
+        <!-- Font Awesome -->
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+        
+        <style>
+            body {
+                font-family: 'Inter', sans-serif;
+            }
+        </style>
+    </head>
+    <body class="bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 min-h-screen">
+        <!-- Navigation Bar -->
+        <nav class="bg-white/80 backdrop-blur-lg shadow-lg sticky top-0 z-50 border-b border-indigo-100">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center h-16">
+                    <div class="flex items-center space-x-3">
+                        <div class="bg-gradient-to-r from-indigo-600 to-purple-600 p-2 rounded-lg">
+                            <i class="fas fa-blog text-white text-xl"></i>
+                        </div>
+                        <a href="{% url 'blog:post_list' %}" class="text-2xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
+                            My Blog
+                        </a>
+                    </div>
+                    <div class="hidden md:flex items-center space-x-6">
+                        <a href="{% url 'blog:post_list' %}" class="text-gray-700 hover:text-indigo-600 transition-all duration-300 font-medium flex items-center space-x-2">
+                            <i class="fas fa-home"></i>
+                            <span>Home</span>
+                        </a>
+                        <a href="{% url 'blog:post_search' %}" class="text-gray-700 hover:text-indigo-600 transition-all duration-300 font-medium flex items-center space-x-2">
+                            <i class="fas fa-search"></i>
+                            <span>Search</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Container -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Main Content -->
+                <div class="lg:col-span-2">
+                    <div class="bg-white/90 backdrop-blur-sm rounded-2xl shadow-xl p-6 sm:p-8 border border-indigo-100">
+                        {% block content %}
+                        {% endblock %}
+                    </div>
+                </div>
+
+                <!-- Sidebar -->
+                <div class="lg:col-span-1">
+                    <div class="sticky top-24 space-y-6">
+                        <!-- Blog Info Card -->
+                        <div class="bg-gradient-to-br from-indigo-600 to-purple-600 rounded-2xl shadow-xl p-6 text-white">
+                            <div class="flex items-center space-x-3 mb-4">
+                                <i class="fas fa-info-circle text-2xl"></i>
+                                <h2 class="text-xl font-bold">About This Blog</h2>
+                            </div>
+                            <p class="text-indigo-100 leading-relaxed">
+                                Welcome to my personal blog where I share my thoughts and experiences.
+                            </p>
+                            <div class="mt-4 pt-4 border-t border-indigo-400">
+                                <div class="flex items-center space-x-2">
+                                    <i class="fas fa-file-alt text-xl"></i>
+                                    <span class="text-lg font-semibold">{% total_posts %} Posts Published</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Latest Posts Card -->
+                        <div class="bg-white/90 backdrop-blur-sm rounded-2xl shadow-xl p-6 border border-indigo-100">
+                            <div class="flex items-center space-x-3 mb-4">
+                                <i class="fas fa-clock text-indigo-600 text-xl"></i>
+                                <h3 class="text-lg font-bold text-gray-800">Latest Posts</h3>
+                            </div>
+                            <div class="space-y-3">
+                                {% show_latest_posts 3 %}
+                            </div>
+                        </div>
+
+                        <!-- Most Commented Posts Card -->
+                        <div class="bg-white/90 backdrop-blur-sm rounded-2xl shadow-xl p-6 border border-indigo-100">
+                            <div class="flex items-center space-x-3 mb-4">
+                                <i class="fas fa-comments text-purple-600 text-xl"></i>
+                                <h3 class="text-lg font-bold text-gray-800">Most Commented</h3>
+                            </div>
+                            {% get_most_commented_posts 2 as most_commented_posts %}
+                            <ul class="space-y-3">
+                                {% for post in most_commented_posts %}
+                                    <li class="group">
+                                        <a href="{{ post.get_absolute_url }}" class="flex items-start space-x-2 p-3 rounded-lg hover:bg-indigo-50 transition-all duration-300">
+                                            <i class="fas fa-chevron-right text-indigo-600 mt-1 group-hover:translate-x-1 transition-transform"></i>
+                                            <span class="text-gray-700 group-hover:text-indigo-600 font-medium line-clamp-2">{{ post.title }}</span>
+                                        </a>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="bg-gradient-to-r from-indigo-900 to-purple-900 text-white mt-16">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                <div class="text-center">
+                    <p class="text-indigo-200">© 2024 My Blog. All rights reserved.</p>
+                </div>
+            </div>
+        </footer>
+    </body>
+</html>
